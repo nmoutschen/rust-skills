@@ -15,7 +15,9 @@ USE these rules for all Rust code. The project's own toolchain, lint settings an
 4. **Match enums exhaustively.** NEVER write a `_ =>` arm on an enum the crate controls: a new variant must be a compile error everywhere it matters.
 5. **Prefer popular, maintained crates.** Check crates.io for recent releases and downloads before adding one.
 6. **Avoid utils.** DO NOT add generic helper traits, `utils` modules or helper crates for convenience.
-7. **Follow the Rust API Guidelines** (https://rust-lang.github.io/api-guidelines/). In a service crate, SKIP the ones written for published libraries: C-METADATA, C-RELNOTES, C-STABLE, C-PERMISSIVE, C-SEALED, C-HIDDEN, and C-EXAMPLE on every item.
+7. **Name collections in the plural.** A variable, field, parameter or function that holds or returns a collection, such as a `Vec`, a slice, a `HashMap`, a `HashSet` or an iterator, MUST have a plural name: `orders`, NEVER `order_list`, `order_vec` or `order_map`. A single value MUST have a singular name.
+8. **Optional only when absence means something.** USE `Option<T>` only WHEN "no `T`" is a meaning the code acts on. See `guides/types-and-traits.md`.
+9. **Follow the Rust API Guidelines** (https://rust-lang.github.io/api-guidelines/). In a service crate, SKIP the ones written for published libraries: C-METADATA, C-RELNOTES, C-STABLE, C-PERMISSIVE, C-SEALED, C-HIDDEN, and C-EXAMPLE on every item.
 
 ## Topic files
 
@@ -23,9 +25,10 @@ READ the file for the topic your change touches:
 
 | WHEN you | READ |
 |---|---|
-| add or change a type, a trait implementation, a constructor or a conversion | `guides/types-and-traits.md` |
+| add or change a type, an optional value, a trait implementation, a constructor or a conversion | `guides/types-and-traits.md` |
 | write doc comments, set up a crate, or fix a lint | `guides/docs-and-lints.md` |
 | add, update or remove a dependency | `guides/dependencies.md` |
+| write logic over iterators, collections, numbers, strings, guards or serde types | `guides/footguns.md` |
 
 ## Before you hand back
 

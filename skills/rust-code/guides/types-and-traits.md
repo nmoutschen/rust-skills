@@ -1,6 +1,6 @@
 # Types and traits
 
-READ this file when you add or change a type, a trait implementation, a constructor or a conversion.
+READ this file when you add or change a type, an optional value, a trait implementation, a constructor or a conversion.
 
 ## Common traits
 
@@ -34,6 +34,16 @@ IMPLEMENT common traits when needed, never "for completeness":
 - PASS meaning through types, not `bool` or `Option` arguments (C-CUSTOM-TYPE).
 - KEEP fields private, so the type can keep its invariants (C-STRUCT-PRIVATE).
 - NEVER implement `Deref` on a newtype: only smart pointers implement `Deref` (C-DEREF).
+
+## Optional values
+
+`Option<T>` says one thing: there may be no `T`, and that is a normal case the code handles.
+
+- USE `Option<T>` only WHEN `None` has a meaning, and that meaning is "there is no `T`", such as a deadline the client did not send.
+- WHEN `None` would stand for something more specific, such as "no limit", "use the default" or "inherit from the parent", USE an enum whose variants name each case.
+- WHEN a value is always there in some states and never in others, SPLIT the type by state, so the compiler knows which one it has. DO NOT make the field `Option` and check it at run time.
+- NEVER use `Option` to defer filling a value that is always there, such as a field set after construction. BUILD the value complete, with a builder IF it has several inputs.
+- NEVER use `Option<T>` for "not found or failed": a failure is a `Result`.
 
 ## Errors
 
