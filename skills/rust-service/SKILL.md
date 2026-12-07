@@ -64,6 +64,6 @@ READ the file for the topic your change touches, before you change it:
 
 RUN, and fix what fails:
 
-1. The checks in the base `rust-code` skill: format, Clippy with `-D warnings`, tests, `cargo deny check`.
+1. The checks in the base `rust-code` skill: format, Clippy with `-D warnings`, `check_changed.py`, tests, `cargo deny check`.
 2. `python3 scripts/check_core_imports.py <crate-dir>`. IF the crate uses another layout, PASS its core paths with `--core`.
 3. The tests of the commands and adapters the change touched, then the full suite.

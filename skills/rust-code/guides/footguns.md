@@ -1,6 +1,6 @@
 # Footguns
 
-READ this file when you write logic over iterators, collections, numbers, strings, guards, clones, async code or serde types. Each entry is standard-library or common-crate behaviour that compiles and passes the lints, but does something a reader does not expect.
+READ this file when you write logic over iterators, collections, numbers, strings, errors, guards, clones, async code or serde types. Each entry is standard-library or common-crate behaviour that compiles and passes the lints, but does something a reader does not expect.
 
 ## Iterators
 
@@ -26,6 +26,10 @@ READ this file when you write logic over iterators, collections, numbers, string
 - `str::len` counts bytes, not characters. `chars().count()` counts Unicode scalar values, which are not what a user sees as characters either. STATE which one a limit uses, in the type's doc comment.
 - `"".split(',')` yields one empty string, not nothing. FILTER out empty parts WHEN an empty input means an empty list.
 
+## Errors
+
+- `unwrap_or_default()`, `unwrap_or(..)` and `ok()` on a `Result` turn a failure into a normal value: a file that could not be read for lack of permission looks empty. WHEN one failure means "absent", such as `std::io::ErrorKind::NotFound`, MATCH that kind and return the others.
+
 ## Guards
 
 - `let _ = guard_returning_call();` drops the guard at once, so the lock, span or scope ends on the same line. BIND guards to a named variable, such as `let _guard = span.enter();`.
@@ -39,6 +43,7 @@ READ this file when you write logic over iterators, collections, numbers, string
 
 - A future can be dropped at any `.await`, such as by a timeout, a `select!`, or a server dropping the request of a client that went away. The code after that `.await` never runs. KEEP each change that must be all-or-nothing on one side of an `.await`, or in one transaction, and TEST what happens WHEN the future is dropped between steps.
 - A lock guard held across an `.await` can deadlock. Clippy catches the standard library's guards, but a guard that is `Send`, from some other crates, compiles without a warning. DROP every guard before the next `.await`, by locking inside a block or a function. USE an async mutex, such as `tokio::sync::Mutex`, only WHEN the guard must be held across an `.await`.
+- An `async fn` that never awaits is a synchronous function behind an `.await`: callers expect it to yield, but its work, such as file I/O, blocks the runtime thread. MARK a function `async` only WHEN it awaits (`clippy::unused_async`).
 - Blocking work in a future, such as `std::fs`, a synchronous client or a long computation, stalls every task on that thread. USE the async API, or move the work off the runtime, such as with `tokio::task::spawn_blocking`.
 
 ## Serde

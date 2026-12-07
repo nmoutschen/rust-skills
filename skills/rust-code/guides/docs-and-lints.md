@@ -67,6 +67,9 @@ allow-print-in-tests = true
 ```
 
 - The lints are warnings while you work. `cargo clippy --all-targets -- -D warnings` fails on any of them before you hand back.
+- IN a project that does not set these lints, DO NOT add them unless the user asks: on existing code they can raise thousands of warnings. RUN `scripts/check_changed.py` instead, which applies them to the lines you change.
+- WHEN the user asks to adopt them in such a project, ADD them one crate at a time, and FIX that crate's warnings before the next.
+- WHEN you set up a crate or a CI pipeline, RUN `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` in CI, so a warning fails the build.
 - FIX the code, not the lint. IF a lint must be allowed, `#[allow(..)]` it on the smallest item, with `reason = ".."`.
 
 ## Unsafe code

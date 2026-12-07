@@ -5,13 +5,13 @@ description: Rules for writing Rust code - compile-time safety first, the Rust A
 
 # Rust code
 
-USE these rules for all Rust code. The project's own toolchain, lint settings and CI commands come first: where they differ from this skill, they win.
+USE these rules for all Rust code. The project's own toolchain and CI commands come first. A project's lint settings decide what its CI accepts, not what you write: WHEN they are looser than this skill's, the code you add or change still follows this skill. DO NOT change the project's lint settings unless the user asks.
 
 ## Principles
 
 1. **Compile-time safety over everything else.** WHEN two designs differ in whether a mistake is caught by the compiler or at run time, CHOOSE the compiler.
 2. **Semantic and safe.** A type offers an operation only IF it means something for that type, and never one that can break its invariants.
-3. **Operations that can fail return `Result`.** No panics on a path that can fail.
+3. **Operations that can fail return `Result`, and no failure is dropped.** No panics on a path that can fail. NEVER turn an error into nothing: PROPAGATE it with `?`, HANDLE it, or LOG it with the reason it is safe to go on.
 4. **Match enums exhaustively.** NEVER write a `_ =>` arm on an enum the crate controls: a new variant must be a compile error everywhere it matters.
 5. **Prefer popular, maintained crates.** Check crates.io for recent releases and downloads before adding one.
 6. **Avoid utils.** DO NOT add generic helper traits, `utils` modules or helper crates for convenience.
@@ -33,7 +33,7 @@ READ the file for the topic your change touches:
 | add or change a type, an optional value, a trait implementation, a constructor or a conversion | `guides/types-and-traits.md` |
 | write doc comments, set up a crate, or fix a lint | `guides/docs-and-lints.md` |
 | add, update or remove a dependency | `guides/dependencies.md` |
-| write logic over iterators, collections, numbers, strings, guards, clones, async code or serde types | `guides/footguns.md` |
+| write logic over iterators, collections, numbers, strings, errors, guards, clones, async code or serde types | `guides/footguns.md` |
 
 ## While you work
 
@@ -46,5 +46,17 @@ RUN, in this order, and fix what fails:
 
 1. `cargo fmt --check`
 2. `cargo clippy --all-targets -- -D warnings`
-3. `cargo test`. IF the project runs tests with `cargo nextest`, RUN `cargo test --doc` as well: nextest does not run doctests.
-4. `cargo deny check`, WHEN the change adds or updates a dependency.
+3. `python3 scripts/check_changed.py <workspace-dir> --base <ref>`, with `--base` set to where your change starts, such as `main` for a branch. It checks only the lines you changed: with this skill's lints, which the project may not set, and with the rules Clippy has no lint for.
+4. `cargo test`. IF the project runs tests with `cargo nextest`, RUN `cargo test --doc` as well: nextest does not run doctests.
+5. `cargo deny check`, WHEN the change adds or updates a dependency.
+
+## When you review
+
+RUN `scripts/check_changed.py` with `--base` set to where the change starts. Then CHECK the rules no tool checks:
+
+- A `String` or integer field that holds one of a fixed set of values, such as a kind or a status, is an enum.
+- An `Option` field that is always set in some states and never in others is a type split by state.
+- A `bool` or `Option` argument is a type that names its meaning.
+- A `Result` turned into a value, by `unwrap_or_default`, `unwrap_or` or `ok`, does not hide a failure the caller must see.
+- An `async fn` does no blocking work, such as `std::fs`, and holds no `std::sync::Mutex` guard while it does slow work.
+- A newtype checks its value when it is built, not in a method callers must remember to call.

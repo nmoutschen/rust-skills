@@ -16,6 +16,7 @@ IMPLEMENT common traits when needed, never "for completeness":
 - IMPLEMENT `Default` only WHEN the type has an obvious, unsurprising default.
 - NEVER make a test version of a type its `Default`, such as a value wired to in-memory doubles. GIVE it a named constructor, or build it in the test.
 - IF a type has both `new()` and `Default`, they do the same thing (C-CTOR).
+- NEVER generate a fresh value, such as a random ID or the current time, in `Default`. NAME that constructor for what it does, such as `generate()`.
 
 ## Constructors and builders
 
@@ -32,7 +33,9 @@ IMPLEMENT common traits when needed, never "for completeness":
 
 - USE a newtype to tell apart values that share a representation, such as an ID and a count (C-NEWTYPE).
 - PASS meaning through types, not `bool` or `Option` arguments (C-CUSTOM-TYPE).
+- A value from a fixed set, such as a kind, a status or a mode, is an enum, never a `String` or an integer. WHEN the set comes from outside and can grow, ADD a variant that keeps the unknown value, such as `Other(String)`.
 - KEEP fields private, so the type can keep its invariants (C-STRUCT-PRIVATE).
+- CHECK the value WHEN the newtype is built: IMPLEMENT `TryFrom`, and deserialize through it with `#[serde(try_from = "..")]`. NEVER offer a check such as `is_valid()` that callers must remember to call.
 - NEVER implement `Deref` on a newtype: only smart pointers implement `Deref` (C-DEREF).
 
 ## Optional values
@@ -44,10 +47,12 @@ IMPLEMENT common traits when needed, never "for completeness":
 - WHEN a value is always there in some states and never in others, SPLIT the type by state, so the compiler knows which one it has. DO NOT make the field `Option` and check it at run time.
 - NEVER use `Option` to defer filling a value that is always there, such as a field set after construction. BUILD the value complete, with a builder IF it has several inputs.
 - NEVER use `Option<T>` for "not found or failed": a failure is a `Result`.
+- NEVER use a sentinel, such as an empty string, `0` or `-1`, to mean "no value". The compiler cannot tell it from a real value. USE `Option`, or an enum WHEN the absence has a more specific meaning.
 
 ## Errors
 
-- Error types implement `std::error::Error`, `Debug` and `Display`, and are `Send + Sync`. NEVER use `()` as an error type (C-GOOD-ERR).
+- Error types implement `std::error::Error`, `Debug` and `Display`, and are `Send + Sync`. NEVER use `()`, `String` or `&str` as an error type: a caller cannot match on the cause (C-GOOD-ERR).
+- CARRY the values a caller needs to act on in the error's variants, not in a preformatted message.
 - `Display` messages are lowercase, without trailing punctuation.
 - DERIVE error types with `thiserror`.
 
