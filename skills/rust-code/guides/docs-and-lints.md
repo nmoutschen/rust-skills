@@ -69,4 +69,14 @@ allow-print-in-tests = true
 - The lints are warnings while you work. `cargo clippy --all-targets -- -D warnings` fails on any of them before you hand back.
 - FIX the code, not the lint. IF a lint must be allowed, `#[allow(..)]` it on the smallest item, with `reason = ".."`.
 
+## Unsafe code
+
+`unsafe_code` is forbidden. IF a crate needs `unsafe`, such as to call C code, ASK the user before relaxing the lint. Then:
+
+- `forbid` cannot be overridden: CHANGE it to `deny`, and `#[allow(unsafe_code, reason = "..")]` only the module that needs it.
+- PUT the unsafe code in that one small module, behind a safe API that no caller can misuse.
+- WRITE a `// SAFETY:` comment on each `unsafe` block, naming the condition it relies on and the code that ensures it. ENABLE `clippy::undocumented_unsafe_blocks`.
+- REVIEW the safe code that sets up that condition as well: a safe method that changes it can break the `unsafe` block.
+- RUN the module's tests under Miri (`cargo +nightly miri test`). A pass covers only the paths the tests run, not every caller.
+
 (Lint and configuration names checked against clippy 0.1.96.)

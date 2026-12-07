@@ -1,6 +1,6 @@
 # Footguns
 
-READ this file when you write logic over iterators, collections, numbers, strings, guards or serde types. Each entry is standard-library or common-crate behaviour that compiles and passes the lints, but does something a reader does not expect.
+READ this file when you write logic over iterators, collections, numbers, strings, guards, clones, async code or serde types. Each entry is standard-library or common-crate behaviour that compiles and passes the lints, but does something a reader does not expect.
 
 ## Iterators
 
@@ -18,6 +18,7 @@ READ this file when you write logic over iterators, collections, numbers, string
 
 - Integer arithmetic panics on overflow in debug builds and wraps silently in release builds. WHEN a value can overflow, USE `checked_*` and return the error, `saturating_*` WHEN clamping is the meaning, or `wrapping_*` WHEN wrapping is the meaning.
 - `Duration` subtraction panics WHEN the result would be negative. USE `checked_sub` or `saturating_sub`.
+- Float arithmetic and parsing overflow to infinity without an error: `"1e400".parse::<f64>()` returns `Ok(inf)`. WHEN a result must be finite, CHECK `is_finite()` and return an error.
 - `f64::NAN` is not equal to itself, and `partial_cmp` returns `None` for it. SORT and compare floats with `total_cmp`.
 
 ## Strings
@@ -28,6 +29,17 @@ READ this file when you write logic over iterators, collections, numbers, string
 ## Guards
 
 - `let _ = guard_returning_call();` drops the guard at once, so the lock, span or scope ends on the same line. BIND guards to a named variable, such as `let _guard = span.enter();`.
+
+## Ownership
+
+- `clone` on an `Arc` or `Rc` shares the data, but `clone` on most other types copies all of it. WHEN code only reads a value, BORROW it. CHECK that each `clone` serves an ownership need.
+- `RefCell`, and `Rc<RefCell<T>>`, move the borrow check from compile time to run time, where a conflict panics. USE them only WHEN the ownership design needs shared mutation, NEVER to silence the borrow checker.
+
+## Async
+
+- A future can be dropped at any `.await`, such as by a timeout, a `select!`, or a server dropping the request of a client that went away. The code after that `.await` never runs. KEEP each change that must be all-or-nothing on one side of an `.await`, or in one transaction, and TEST what happens WHEN the future is dropped between steps.
+- A lock guard held across an `.await` can deadlock. Clippy catches the standard library's guards, but a guard that is `Send`, from some other crates, compiles without a warning. DROP every guard before the next `.await`, by locking inside a block or a function. USE an async mutex, such as `tokio::sync::Mutex`, only WHEN the guard must be held across an `.await`.
+- Blocking work in a future, such as `std::fs`, a synchronous client or a long computation, stalls every task on that thread. USE the async API, or move the work off the runtime, such as with `tokio::task::spawn_blocking`.
 
 ## Serde
 

@@ -5,7 +5,7 @@ READ this file when you add, update or remove a dependency, or set up a crate.
 ## Choosing a crate
 
 - PREFER popular, maintained crates: check crates.io for recent releases and downloads.
-- CHECK that the crate exists and has the API you plan to call, in the version the project resolves: names and methods invented from memory are a common cause of failed builds.
+- CHECK that the crate exists and has the API you plan to call, in the version the project resolves: names and methods invented from memory are a common cause of failed builds. A crate name that does not exist can also be registered later by an attacker.
 
 ## `cargo-deny`
 

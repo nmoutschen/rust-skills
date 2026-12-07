@@ -19,6 +19,11 @@ USE these rules for all Rust code. The project's own toolchain, lint settings an
 8. **Optional only when absence means something.** USE `Option<T>` only WHEN "no `T`" is a meaning the code acts on. See `guides/types-and-traits.md`.
 9. **Follow the Rust API Guidelines** (https://rust-lang.github.io/api-guidelines/). In a service crate, SKIP the ones written for published libraries: C-METADATA, C-RELNOTES, C-STABLE, C-PERMISSIVE, C-SEALED, C-HIDDEN, and C-EXAMPLE on every item.
 
+## Before you write
+
+- READ the imports, constructors, trait implementations and call sites around the code you change, before you change a signature or call a method. Wrong names, paths and methods are the most common compile errors in agent-written Rust.
+- READ the documentation of the dependency version in `Cargo.lock`, not the API you remember. A function whose behaviour changed between versions still compiles.
+
 ## Topic files
 
 READ the file for the topic your change touches:
@@ -28,7 +33,12 @@ READ the file for the topic your change touches:
 | add or change a type, an optional value, a trait implementation, a constructor or a conversion | `guides/types-and-traits.md` |
 | write doc comments, set up a crate, or fix a lint | `guides/docs-and-lints.md` |
 | add, update or remove a dependency | `guides/dependencies.md` |
-| write logic over iterators, collections, numbers, strings, guards or serde types | `guides/footguns.md` |
+| write logic over iterators, collections, numbers, strings, guards, clones, async code or serde types | `guides/footguns.md` |
+
+## While you work
+
+- RUN `cargo check` on the crate you change after each step. It skips code generation, so also RUN `cargo test --no-run` before you rely on the build.
+- RUN the focused test for the behaviour you change, such as `cargo test <name>`, before the full suite.
 
 ## Before you hand back
 
@@ -36,5 +46,5 @@ RUN, in this order, and fix what fails:
 
 1. `cargo fmt --check`
 2. `cargo clippy --all-targets -- -D warnings`
-3. `cargo test`
+3. `cargo test`. IF the project runs tests with `cargo nextest`, RUN `cargo test --doc` as well: nextest does not run doctests.
 4. `cargo deny check`, WHEN the change adds or updates a dependency.

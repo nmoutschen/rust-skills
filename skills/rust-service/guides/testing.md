@@ -31,6 +31,7 @@ WRITE many unit tests, fewer service tests, and few end-to-end tests.
 
 - TEST validation at its edges, such as 0.0 and 1.0 for a probability.
 - USE `proptest` to check validation and operations over generated inputs: valid values are accepted, invalid ones rejected, and each operation keeps the invariant.
+- A round trip, such as decoding what you encoded, passes WHEN both sides share the same mistake. ALSO check representations against literal examples, or against an independent implementation.
 
 ## Writing a test
 
@@ -43,4 +44,5 @@ WRITE many unit tests, fewer service tests, and few end-to-end tests.
 ## Deeper checks
 
 - FUZZ code that parses input from outside the program, with `cargo-fuzz`.
+- WHEN you port or rewrite code, RUN the old and the new implementation on the same inputs and compare the results, errors included.
 - RUN `cargo mutants --in-diff` on the changed code to find logic the tests do not check. A surviving mutant calls for a missing assertion.
