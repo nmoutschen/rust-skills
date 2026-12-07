@@ -1,0 +1,72 @@
+# Docs and lints
+
+READ this file when you write doc comments, set up a crate, or fix a lint.
+
+## Doc comments
+
+Every item has a doc comment, private items included. The lints below enforce it.
+
+- WRITE each doc comment so it is understandable on its own, without reading the code that uses the item.
+- FOLLOW the architecture's hierarchy. An item explains itself in terms of what it depends on, never in terms of what depends on it. A domain type is understandable without the code that uses it. A higher-level item does not re-explain a lower-level one: it links to it, such as ``[`Order`]``.
+- ADD an `# Errors` section to a function that returns `Result`, and a `# Panics` section to one that can panic (C-FAILURE).
+- PUT code names in backticks.
+- WHEN code looks odd but is sound, such as building a value without its usual validation because it is valid by construction, WRITE a comment that says why.
+
+## Lints
+
+PUT this in the crate's `Cargo.toml`. In a workspace, PUT it under `[workspace.lints.rust]` and `[workspace.lints.clippy]`, and add `lints.workspace = true` to each crate.
+
+```toml
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+
+# docs
+missing_docs_in_private_items = "warn"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+doc_markdown = "warn"
+
+# no hidden crashes
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+indexing_slicing = "warn"
+
+# no silently dropped errors
+let_underscore_must_use = "warn"
+unused_result_ok = "warn"
+
+# no debugging leftovers
+dbg_macro = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+
+# clarity
+allow_attributes_without_reason = "warn"
+clone_on_ref_ptr = "warn"
+as_conversions = "warn"
+wildcard_enum_match_arm = "warn"
+```
+
+PUT this in `clippy.toml`, so tests may unwrap, panic, index and print:
+
+```toml
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+```
+
+- The lints are warnings while you work. `cargo clippy --all-targets -- -D warnings` fails on any of them before you hand back.
+- FIX the code, not the lint. IF a lint must be allowed, `#[allow(..)]` it on the smallest item, with `reason = ".."`.
+
+(Lint and configuration names checked against clippy 0.1.96.)
