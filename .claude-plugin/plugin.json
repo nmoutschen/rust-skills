@@ -1,0 +1,9 @@
+{
+  "name": "rust-skills",
+  "description": "Prescriptive skills for AI coding agents that write Rust.",
+  "author": { "name": "Nicolas Moutschen" },
+  "homepage": "https://github.com/nmoutschen/rust-skills",
+  "repository": "https://github.com/nmoutschen/rust-skills",
+  "license": "MIT",
+  "keywords": ["skills", "rust", "hexagonal-architecture", "axum", "tonic", "async-graphql"]
+}

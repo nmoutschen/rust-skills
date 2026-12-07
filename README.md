@@ -22,19 +22,36 @@ skills/<skill>/
   scripts/     checks the agent runs, where a rule can be checked mechanically
 ```
 
-## Installing
+## Installation
 
-Copy or symlink the skill folders into a directory your agent loads skills from. For Claude Code:
+Claude Code:
 
-```sh
-# for every project
-ln -s "$PWD/skills/rust-code" "$PWD/skills/rust-service" ~/.claude/skills/
-
-# or for one project
-mkdir -p .claude/skills && cp -R skills/rust-code skills/rust-service .claude/skills/
+```
+/plugin marketplace add nmoutschen/rust-skills
+/plugin install rust-skills@rust-skills
 ```
 
-`rust-service` builds on `rust-code`: install both.
+Droid:
+
+```sh
+droid plugin marketplace add nmoutschen/rust-skills
+droid plugin install rust-skills@rust-skills
+```
+
+GitHub Copilot CLI:
+
+```sh
+copilot plugin marketplace add nmoutschen/rust-skills
+copilot plugin install rust-skills@rust-skills
+```
+
+Codex, Cursor, Gemini CLI, OpenCode and other harnesses:
+
+```sh
+npx skills add nmoutschen/rust-skills -g
+```
+
+`rust-service` builds on `rust-code`: the plugin installs both.
 
 ## License
 

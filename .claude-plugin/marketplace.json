@@ -1,0 +1,11 @@
+{
+  "name": "rust-skills",
+  "owner": { "name": "Nicolas Moutschen" },
+  "plugins": [
+    {
+      "name": "rust-skills",
+      "source": "./",
+      "description": "Prescriptive skills for AI coding agents that write Rust."
+    }
+  ]
+}
