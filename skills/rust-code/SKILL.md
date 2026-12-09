@@ -24,6 +24,23 @@ USE these rules for all Rust code. The project's own toolchain and CI commands c
 - READ the imports, constructors, trait implementations and call sites around the code you change, before you change a signature or call a method. Wrong names, paths and methods are the most common compile errors in agent-written Rust.
 - READ the documentation of the dependency version in `Cargo.lock`, not the API you remember. A function whose behaviour changed between versions still compiles.
 
+## Order within a file
+
+A reader, human or agent, reads a file from the top and often stops after the first screen. LEAD with what the file is for, and PUT detail below it, so the top of a file explains the rest.
+
+WRITE a file's items in this order:
+
+1. The `//!` doc comment: what the file holds, in one or two sentences.
+2. `use` statements, then `mod` declarations, as the Rust Style Guide requires.
+3. The item the file exists for, such as the command, the type or the trait its name refers to. IF a file has several public items, PUT the most important first.
+4. The other public items, in order of importance. PUT each type's `impl` blocks right after the type: inherent `impl` first, then trait implementations.
+5. Private helpers, constants and types, each below the first item that uses it. A caller comes before what it calls.
+6. `#[cfg(test)] mod tests`, last (`clippy::items_after_test_module`).
+
+- NEVER put a private helper, a constant or a support type above the item that uses it.
+- WHEN you add an item to an existing file, PUT it where this order places it. DO NOT reorder the rest of the file unless the user asks: a moved item hides the real change in the diff.
+- DO NOT enable `clippy::arbitrary_source_item_ordering`. Its default configuration groups a module's items by kind (constants, then types, then functions) and sorts struct fields and enum variants by name. That puts a constant above the function that uses it and a command's input type above the command.
+
 ## Topic files
 
 READ the file for the topic your change touches:
@@ -60,3 +77,4 @@ RUN `scripts/check_changed.py` with `--base` set to where the change starts. The
 - A `Result` turned into a value, by `unwrap_or_default`, `unwrap_or` or `ok`, does not hide a failure the caller must see.
 - An `async fn` does no blocking work, such as `std::fs`, and holds no `std::sync::Mutex` guard while it does slow work.
 - A newtype checks its value when it is built, not in a method callers must remember to call.
+- Each file the change adds or extends leads with the item it exists for, and no private helper, constant or support type sits above the item that uses it.
