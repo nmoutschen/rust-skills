@@ -46,6 +46,8 @@ src/
     postgres/  ...             driven adapters
 ```
 
+A command file follows the base skill's order within a file: the command `async fn` first, then its input type, then its response type, then private helpers, then tests. A `mod.rs` leads with its `//!` doc comment and the items it re-exports.
+
 ## Topic files
 
 READ the file for the topic your change touches, before you change it:
